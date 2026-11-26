@@ -1,10 +1,5 @@
-from io import BytesIO
-
-import qrcode
-from django.db import transaction
 from django.http import HttpResponse
 from django.urls import reverse
-from qrcode.constants import ERROR_CORRECT_M
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
@@ -16,8 +11,10 @@ from apps.nucleo.vistas_base import EliminacionLogicaMixin, RegistraUsuarioMixin
 
 from .filters import PiezaFilter
 from .imagenes import procesar_fotografia
-from .models import Fotografia, Pieza
+from .models import Pieza
+from .qr import generar_qr_png
 from .serializers import FotografiaSerializer, HistorialPiezaSerializer, PiezaSerializer
+from .servicios import guardar_fotografia
 
 
 class PiezaViewSet(RegistraUsuarioMixin, EliminacionLogicaMixin, viewsets.ModelViewSet):
@@ -60,12 +57,7 @@ class PiezaViewSet(RegistraUsuarioMixin, EliminacionLogicaMixin, viewsets.ModelV
         serializador = FotografiaSerializer(data=request.data, context={"request": request})
         serializador.is_valid(raise_exception=True)
         foto, miniatura = procesar_fotografia(serializador.validated_data["archivo"])
-        with transaction.atomic():
-            # La primera foto de la pieza queda como principal.
-            es_primera = not pieza.fotografias.select_for_update().exists()
-            creada = Fotografia.objects.create(
-                pieza=pieza, archivo=foto, miniatura=miniatura, principal=es_primera
-            )
+        creada = guardar_fotografia(pieza, foto, miniatura)
         datos = FotografiaSerializer(creada, context={"request": request}).data
         return Response(datos, status=status.HTTP_201_CREATED)
 
@@ -80,7 +72,4 @@ class PiezaViewSet(RegistraUsuarioMixin, EliminacionLogicaMixin, viewsets.ModelV
         """PNG con el QR que apunta a la ficha pública de la pieza."""
         pieza = self.get_object()
         url = url_absoluta(request, reverse("ficha-publica", args=[pieza.codigo]))
-        imagen = qrcode.make(url, error_correction=ERROR_CORRECT_M, box_size=10, border=2)
-        salida = BytesIO()
-        imagen.save(salida)
-        return HttpResponse(salida.getvalue(), content_type="image/png")
+        return HttpResponse(generar_qr_png(url), content_type="image/png")

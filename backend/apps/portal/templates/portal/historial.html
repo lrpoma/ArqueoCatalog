@@ -1,0 +1,26 @@
+{% extends "portal/base_portal.html" %}
+{% load portal %}
+{% block titulo %}Historial de {{ p.codigo }} · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<nav class="migas" aria-label="Ruta">
+  <a href="{% url 'portal:piezas' %}">Piezas</a><span aria-hidden="true">›</span>
+  <a href="{% url 'portal:pieza' p.id %}">{{ p.codigo }}</a><span aria-hidden="true">›</span><span>Historial</span>
+</nav>
+<div class="encabezado-pagina">
+  <div><h1>Historial de cambios</h1><p>{{ p.codigo }} · {{ p.nombre }}. Se registra automáticamente; no se edita.</p></div>
+</div>
+{% if pagina.object_list %}
+<ul class="lineatiempo escalonada">
+  {% for c in pagina %}
+  <li>
+    <span class="campo-cambio">{{ c.campo_modificado|campo_legible }}</span>
+    <p class="cambio"><span class="antes">{{ c.valor_anterior|default:"(vacío)" }}</span><span class="flecha">→</span><span class="despues">{{ c.valor_nuevo|default:"(vacío)" }}</span></p>
+    <span class="meta">{{ c.usuario.username|default:"Sistema" }} · {{ c.fecha|date:"d/m/Y H:i" }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% include "portal/_paginacion.html" %}
+{% else %}
+<div class="vacio"><strong>Sin cambios</strong>Esta pieza aún no tiene cambios registrados.</div>
+{% endif %}
+{% endblock %}

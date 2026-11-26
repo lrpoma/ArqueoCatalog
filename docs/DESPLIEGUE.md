@@ -214,6 +214,7 @@ Compose → **General → Auto Deploy** activado. La rama configurada en Dokploy
 | Prueba | Esperado |
 |---|---|
 | `curl https://dominio/api/v1/health/` | 200 `{"estado":"ok"}` |
+| Login en `/acceso/` con el superusuario | Te lleva a `/admin/`; con un investigador, a `/portal/` (y `/admin/login/` redirige a `/acceso/`) |
 | Login en `/admin/` con el superusuario | Entra sin error 403 de CSRF; aparece un registro en *Log de accesos* con **tu IP real** |
 | Login desde la app (APK) | Entra y lista yacimientos |
 | Crear pieza + subir foto + ver QR | El QR apunta a `https://dominio/api/v1/public/piezas/ARQ-…/` |

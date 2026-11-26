@@ -1,0 +1,50 @@
+{% extends "portal/base_portal.html" %}
+{% block titulo %}Inicio · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div>
+    <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+    <p>Resumen del catálogo. Solo cuenta lo que está activo.</p>
+  </div>
+  <a class="boton rojo chico" href="{% url 'portal:pieza-nueva' %}">+ Nueva pieza</a>
+</div>
+
+<div class="estadisticas escalonada">
+  <a class="estadistica" href="{% url 'portal:yacimientos' %}"><span class="numero">{{ total_yacimientos }}</span><span class="rotulo">Yacimientos</span></a>
+  <div class="estadistica"><span class="numero">{{ total_capas }}</span><span class="rotulo">Capas estratigráficas</span></div>
+  <a class="estadistica" href="{% url 'portal:piezas' %}"><span class="numero">{{ total_piezas }}</span><span class="rotulo">Piezas</span></a>
+  <a class="estadistica" href="{% url 'portal:piezas' %}?visibilidad=publica"><span class="numero">{{ total_publicas }}</span><span class="rotulo">Con ficha pública</span></a>
+</div>
+
+<div class="dos-col" style="margin-top:1.5rem">
+  <section class="panel">
+    <h2>Piezas por periodo</h2>
+    {% if por_periodo %}
+    <ul class="barras">
+      {% for b in por_periodo %}
+      <li><div class="linea-barra"><span>{{ b.nombre }}</span><span>{{ b.n }}</span></div><div class="pista"><span class="relleno" style="--w: {{ b.pct }}%"></span></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="sin-dato">Aún no hay piezas registradas.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Piezas por tipo</h2>
+    {% if por_tipo %}
+    <ul class="barras">
+      {% for b in por_tipo %}
+      <li><div class="linea-barra"><span>{{ b.nombre }}</span><span>{{ b.n }}</span></div><div class="pista"><span class="relleno" style="--w: {{ b.pct }}%"></span></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="sin-dato">Aún no hay piezas registradas.</p>{% endif %}
+  </section>
+</div>
+
+<div class="seccion-titulo"><h2>Últimas piezas</h2><a href="{% url 'portal:piezas' %}">Ver todas ›</a></div>
+{% if recientes %}
+<div class="cuadricula ancha escalonada">
+  {% for p in recientes %}{% include "portal/_fila_pieza.html" %}{% endfor %}
+</div>
+{% else %}
+<div class="vacio"><strong>Aún no hay piezas</strong>Registra la primera con el botón «Nueva pieza».</div>
+{% endif %}
+{% endblock %}

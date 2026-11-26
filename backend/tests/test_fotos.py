@@ -259,7 +259,7 @@ def test_qr_apunta_a_la_ficha_publica(api_investigador, pieza, monkeypatch):
         capturado["datos"] = datos
         return original(datos, **opciones)
 
-    monkeypatch.setattr("apps.piezas.views.qrcode.make", espia)
+    monkeypatch.setattr("apps.piezas.qr.qrcode.make", espia)
     api_investigador.get(f"/api/v1/piezas/{pieza.id}/qr/")
     assert capturado["datos"].endswith(f"/api/v1/public/piezas/{pieza.codigo}/")
 

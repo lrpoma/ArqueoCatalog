@@ -1,0 +1,53 @@
+{% extends "portal/base_portal.html" %}
+{% block titulo %}Yacimientos · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Yacimientos</h1><p>Sitios de excavación y exploración.</p></div>
+  <a class="boton rojo chico" href="{% url 'portal:yacimiento-nuevo' %}">+ Nuevo yacimiento</a>
+</div>
+
+<form class="filtros" method="get" role="search" data-autoenvio>
+  <div class="campo busqueda">
+    <label for="q">Buscar</label>
+    <input class="entrada" id="q" type="search" name="q" value="{{ q }}" placeholder="Nombre o descripción…">
+  </div>
+  <div class="campo">
+    <label for="periodo">Periodo</label>
+    <select class="selector" id="periodo" name="periodo">
+      <option value="">Todos</option>
+      {% for x in periodos %}<option value="{{ x.id }}" {% if x.id == sel_periodo %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="estado">Estado</label>
+    <select class="selector" id="estado" name="estado">
+      <option value="">Todos</option>
+      {% for valor, nombre in estados %}<option value="{{ valor }}" {% if valor == sel_estado %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="acciones-filtro">
+    <button class="boton rojo chico" type="submit">Buscar</button>
+    {% if hay_filtros %}<a class="boton contorno chico" href="{% url 'portal:yacimientos' %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+
+<p class="resultados">{{ pagina.paginator.count }} yacimiento{{ pagina.paginator.count|pluralize }}</p>
+{% if pagina.object_list %}
+<div class="cuadricula escalonada">
+  {% for y in pagina %}
+  <a class="tarjeta-enlace" href="{% url 'portal:yacimiento' y.id %}">
+    <h3>{{ y.nombre }}</h3>
+    <p class="sub">{{ y.periodo_cultural }}</p>
+    <div class="pie-tarjeta">
+      <span class="chip {% if y.estado == 'en_excavacion' %}ocre{% elif y.estado == 'cerrado' %}suave{% endif %}">{{ y.get_estado_display }}</span>
+      <span>{{ y.n_capas }} capa{{ y.n_capas|pluralize }}</span>
+      <span>{{ y.n_piezas }} pieza{{ y.n_piezas|pluralize }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% include "portal/_paginacion.html" %}
+{% else %}
+<div class="vacio"><strong>{% if hay_filtros %}Sin resultados{% else %}Aún no hay yacimientos{% endif %}</strong>{% if hay_filtros %}Ningún yacimiento coincide con la búsqueda.{% else %}Crea el primero con el botón «Nuevo yacimiento».{% endif %}</div>
+{% endif %}
+{% endblock %}

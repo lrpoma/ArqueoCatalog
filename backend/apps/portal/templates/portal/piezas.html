@@ -1,0 +1,65 @@
+{% extends "portal/base_portal.html" %}
+{% block titulo %}Piezas · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Piezas</h1><p>Hallazgos catalogados, con su procedencia.</p></div>
+  <a class="boton rojo chico" href="{% url 'portal:pieza-nueva' %}">+ Nueva pieza</a>
+</div>
+
+<form class="filtros" method="get" role="search" data-autoenvio>
+  <div class="campo busqueda">
+    <label for="q">Buscar</label>
+    <input class="entrada" id="q" type="search" name="q" value="{{ q }}" placeholder="Código, nombre, descripción o material…">
+  </div>
+  <div class="campo">
+    <label for="tipo">Tipo</label>
+    <select class="selector" id="tipo" name="tipo">
+      <option value="">Todos</option>
+      {% for x in tipos %}<option value="{{ x.id }}" {% if x.id == sel.tipo %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="periodo">Periodo</label>
+    <select class="selector" id="periodo" name="periodo">
+      <option value="">Todos</option>
+      {% for x in periodos %}<option value="{{ x.id }}" {% if x.id == sel.periodo %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="etiqueta">Etiqueta</label>
+    <select class="selector" id="etiqueta" name="etiqueta">
+      <option value="">Todas</option>
+      {% for x in etiquetas %}<option value="{{ x.id }}" {% if x.id == sel.etiqueta %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="yacimiento">Yacimiento</label>
+    <select class="selector" id="yacimiento" name="yacimiento">
+      <option value="">Todos</option>
+      {% for x in yacimientos %}<option value="{{ x.id }}" {% if x.id == sel.yacimiento %}selected{% endif %}>{{ x.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="visibilidad">Ficha</label>
+    <select class="selector" id="visibilidad" name="visibilidad">
+      <option value="">Todas</option>
+      <option value="publica" {% if sel.visibilidad == 'publica' %}selected{% endif %}>Pública</option>
+      <option value="restringida" {% if sel.visibilidad == 'restringida' %}selected{% endif %}>Restringida</option>
+    </select>
+  </div>
+  <div class="acciones-filtro">
+    <button class="boton rojo chico" type="submit">Buscar</button>
+    {% if hay_filtros %}<a class="boton contorno chico" href="{% url 'portal:piezas' %}">Limpiar</a>{% endif %}
+  </div>
+</form>
+
+<p class="resultados">{{ pagina.paginator.count }} pieza{{ pagina.paginator.count|pluralize }}</p>
+{% if pagina.object_list %}
+<div class="cuadricula ancha escalonada">
+  {% for p in pagina %}{% include "portal/_fila_pieza.html" %}{% endfor %}
+</div>
+{% include "portal/_paginacion.html" %}
+{% else %}
+<div class="vacio"><strong>{% if hay_filtros %}Sin resultados{% else %}Aún no hay piezas{% endif %}</strong>{% if hay_filtros %}Ninguna pieza coincide con los filtros.{% else %}Registra la primera con el botón «Nueva pieza».{% endif %}</div>
+{% endif %}
+{% endblock %}

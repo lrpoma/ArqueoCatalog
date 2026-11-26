@@ -1,0 +1,24 @@
+{% extends "portal/base_portal.html" %}
+{% block titulo %}Perfil · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<div style="max-width:40rem">
+  <div class="perfil-cabecera">
+    <div class="avatar" aria-hidden="true">{{ user.username|slice:":1" }}</div>
+    <h1>{{ user.get_full_name|default:user.username }}</h1>
+    <p>{{ user.get_rol_display }}</p>
+  </div>
+  <div class="perfil-cuerpo">
+    <dl class="lista-datos">
+      <div><dt>Usuario</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>Rol</dt><dd>{{ user.get_rol_display }}</dd></div>
+      <div><dt>Institución</dt><dd>{% if user.institucion %}{{ user.institucion.nombre }}{% else %}<span class="sin-dato">Sin institución</span>{% endif %}</dd></div>
+      <div><dt>Correo</dt><dd>{% if user.email %}{{ user.email }}{% else %}<span class="sin-dato">Sin correo</span>{% endif %}</dd></div>
+    </dl>
+    <div class="acciones-fila" style="margin-top:1.5rem">
+      {% if user.is_staff %}<a class="boton rojo chico" href="{% url 'admin:index' %}">Panel de administración</a>{% endif %}
+      {% if apk_disponible %}<a class="boton contorno chico" href="{% url 'descargar-apk' %}">Descargar la app (.apk)</a>{% endif %}
+      <form method="post" action="{% url 'salir' %}" style="margin:0">{% csrf_token %}<button class="boton contorno chico" type="submit">Cerrar sesión</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

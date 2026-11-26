@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.catalogos",
     "apps.yacimientos",
     "apps.piezas",
+    "apps.portal",
 ]
 
 MIDDLEWARE = [
@@ -83,6 +84,9 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "usuarios.Usuario"
+
+# Login único (web): cada rol aterriza en su destino; /admin/login/ redirige aquí.
+LOGIN_URL = "acceso"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

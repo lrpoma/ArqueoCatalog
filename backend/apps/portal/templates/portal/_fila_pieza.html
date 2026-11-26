@@ -1,0 +1,18 @@
+{% load static %}
+<a class="tarjeta-enlace fila-pieza" href="{% url 'portal:pieza' p.id %}">
+  <div class="miniatura">
+    {% with foto=p.fotografias.all.0 %}
+      {% if foto %}<img src="{% url 'media-foto' foto.id %}?miniatura=1" alt="" loading="lazy" width="88" height="88">{% else %}◈{% endif %}
+    {% endwith %}
+  </div>
+  <div class="texto">
+    <span class="cod">{{ p.codigo }}</span>
+    <h3>{{ p.nombre }}</h3>
+    <p class="sub">{{ p.tipo_pieza }} · {{ p.periodo_cultural }}</p>
+    <p class="sub">{{ p.capa.yacimiento.nombre }} · capa {{ p.capa.codigo }}</p>
+    <div class="pie-tarjeta">
+      {% if p.publica %}<span class="chip suave">Pública</span>{% else %}<span class="chip suave">Restringida</span>{% endif %}
+      {% if p.etiqueta %}<span class="chip ocre">{{ p.etiqueta }}</span>{% endif %}
+    </div>
+  </div>
+</a>

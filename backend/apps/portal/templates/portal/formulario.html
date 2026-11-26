@@ -1,0 +1,49 @@
+{% extends "portal/base_portal.html" %}
+{% block titulo %}{{ titulo }} · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<nav class="migas" aria-label="Ruta">
+  {% for texto, enlace in migas %}
+    {% if enlace %}<a href="{{ enlace }}">{{ texto }}</a><span aria-hidden="true">›</span>{% else %}<span>{{ texto }}</span>{% endif %}
+  {% endfor %}
+</nav>
+
+<div class="formulario-pagina">
+  <div class="encabezado-pagina"><div><h1>{{ titulo }}</h1>{% if ayuda %}<p>{{ ayuda }}</p>{% endif %}</div></div>
+
+  <form class="panel formulario {{ clase }}" method="post" data-enviar-una-vez novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="error-general" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
+        <span>{{ form.non_field_errors.0 }}</span>
+      </div>
+    {% elif form.errors %}
+      <div class="error-general" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
+        <span>Revisa los campos marcados.</span>
+      </div>
+    {% endif %}
+
+    {% for campo in form %}
+      {% if campo.field.widget.input_type == "checkbox" %}
+      <div class="campo campo-casilla">
+        <label class="casilla-etiqueta" for="{{ campo.id_for_label }}">{{ campo }}<span>{{ campo.label }}</span></label>
+        {% if campo.help_text %}<p class="ayuda">{{ campo.help_text }}</p>{% endif %}
+      </div>
+      {% else %}
+      <div class="campo {% if campo.errors %}con-error{% endif %}">
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <abbr title="obligatorio">*</abbr>{% endif %}</label>
+        {{ campo }}
+        {% for error in campo.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+        {% if campo.help_text %}<p class="ayuda">{{ campo.help_text }}</p>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <div class="acciones-fila acciones-formulario">
+      <button class="boton rojo" type="submit">{{ boton }}</button>
+      <a class="boton contorno" href="{{ cancelar }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

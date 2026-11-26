@@ -24,8 +24,30 @@ docker compose exec backend python manage.py cargar_datos_ejemplo   # catálogos
 # o: docker compose exec backend python manage.py createsuperuser
 ```
 
-- Panel admin: http://localhost:8000/admin/ (usuarios de ejemplo: `admin` / `investigador`)
+- Login web (único): http://localhost:8000/acceso/ (usuarios de ejemplo: `admin` / `investigador`)
+- Panel admin: http://localhost:8000/admin/ (solo rol Administrador; su login redirige al de arriba)
+- Portal web: http://localhost:8000/portal/ (consulta de solo lectura para Investigador y Administrador)
 - Salud: http://localhost:8000/api/v1/health/
+
+### Login único y portal web
+
+`/acceso/` es el único formulario de entrada (Enter envía). Según el rol, lleva a cada usuario a su destino:
+**Administrador → `/admin/`**, **Investigador → `/portal/`**. Si venía de otra página (`?next=`) vuelve a ella,
+salvo que un investigador intente entrar a `/admin/` (exige `is_staff`, que solo tiene el administrador).
+Los intentos fallidos se limitan a 10 por minuto y por IP, y no se registran en `LogAcceso`.
+
+El portal (`apps/portal`) refleja la app móvil: resumen, yacimientos y capas, piezas con búsqueda y filtros, fotos,
+QR, historial, catálogos y perfil. Aplica las mismas reglas de visibilidad que la API (`activo=True`) y también permite
+**escribir**, con los mismos permisos que la API:
+
+| Acción | Investigador | Administrador |
+|---|---|---|
+| Crear y editar yacimientos, capas y piezas | Sí | Sí |
+| Subir fotos (se reducen en el navegador y el servidor quita el EXIF y crea la miniatura) | Sí | Sí |
+| Desactivar (`activo=False`, con confirmación) | No (403) | Sí |
+
+Los cambios de una pieza hechos desde la web quedan en el historial con el usuario de la sesión (lo registran las
+señales, no las vistas). Los catálogos e instituciones se siguen editando solo en `/admin/`.
 
 ## Calidad
 

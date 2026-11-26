@@ -1,0 +1,13 @@
+{# Diálogo de confirmación para desactivar. Parámetros: id, titulo, texto, accion, boton #}
+<dialog id="{{ id }}" aria-label="{{ titulo }}">
+  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <form class="dialogo-cuerpo" method="post" action="{{ accion }}">
+    {% csrf_token %}
+    <h2>{{ titulo }}</h2>
+    <p class="sin-dato" style="margin-inline:auto">{{ texto }}</p>
+    <div class="acciones-fila">
+      <button class="boton rojo chico" type="submit">{{ boton }}</button>
+      <button class="boton contorno chico" type="button" data-cerrar>Cancelar</button>
+    </div>
+  </form>
+</dialog>

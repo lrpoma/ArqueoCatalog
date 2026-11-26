@@ -1,7 +1,9 @@
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from apps.nucleo.negociacion import IgnorarAccept
 from apps.nucleo.permisos import ROLES_DE_CAMPO
@@ -17,6 +19,8 @@ class MediaFoto(APIView):
     solo si la pieza es pública. En cualquier otro caso responde 404, sin revelar nada.
     """
 
+    # La app usa JWT; el portal web usa la sesión (las imágenes se piden con <img>, sin cabeceras).
+    authentication_classes = [JWTAuthentication, SessionAuthentication]
     permission_classes = [AllowAny]
     throttle_classes = [FichaPublicaThrottle]  # solo limita a anónimos
     content_negotiation_class = IgnorarAccept

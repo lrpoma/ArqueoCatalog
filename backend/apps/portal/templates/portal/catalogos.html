@@ -1,0 +1,55 @@
+{% extends "portal/base_portal.html" %}
+{% load portal %}
+{% block titulo %}Catálogos · ArqueoCatalog{% endblock %}
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div><h1>Catálogos</h1><p>Listas de referencia. Solo se editan desde el panel de administración.</p></div>
+  {% if user.is_staff %}<a class="boton contorno chico" href="{% url 'admin:index' %}">Editar en administración</a>{% endif %}
+</div>
+
+<div class="dos-col escalonada">
+  <section class="panel">
+    <h2>Periodos culturales</h2>
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th>Periodo</th><th>Años</th><th class="num">Piezas</th></tr></thead>
+      <tbody>
+        {% for x in periodos %}<tr><td><a href="{% url 'portal:piezas' %}?periodo={{ x.id }}">{{ x.nombre }}</a></td><td class="nowrap">{{ x.anio_inicio|anio }} – {{ x.anio_fin|anio }}</td><td class="num">{{ x.n }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="sin-dato">Sin periodos.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Tipos de pieza</h2>
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th>Tipo</th><th class="num">Piezas</th></tr></thead>
+      <tbody>
+        {% for x in tipos %}<tr><td><a href="{% url 'portal:piezas' %}?tipo={{ x.id }}">{{ x.nombre }}</a></td><td class="num">{{ x.n }}</td></tr>
+        {% empty %}<tr><td colspan="2" class="sin-dato">Sin tipos.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Etiquetas</h2>
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th>Etiqueta</th><th class="num">Piezas</th></tr></thead>
+      <tbody>
+        {% for x in etiquetas %}<tr><td><a href="{% url 'portal:piezas' %}?etiqueta={{ x.id }}">{{ x.nombre }}</a></td><td class="num">{{ x.n }}</td></tr>
+        {% empty %}<tr><td colspan="2" class="sin-dato">Sin etiquetas.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel completo">
+    <h2>Instituciones</h2>
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th>Institución</th><th>Tipo</th><th>Ciudad</th><th class="num">Usuarios</th></tr></thead>
+      <tbody>
+        {% for x in instituciones %}<tr><td>{{ x.nombre }}</td><td>{{ x.get_tipo_display }}</td><td>{{ x.ciudad|default:"—" }}</td><td class="num">{{ x.n }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="sin-dato">Sin instituciones.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

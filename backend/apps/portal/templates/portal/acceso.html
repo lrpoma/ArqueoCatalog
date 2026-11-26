@@ -1,0 +1,62 @@
+{% extends "nucleo/base.html" %}
+{% load static %}
+{% block titulo %}Iniciar sesión · ArqueoCatalog{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/portal.css' %}">{% endblock %}
+{% block barra %}{% endblock %}
+{% block pie %}{% endblock %}
+{% block cuerpo %}
+<main class="acceso">
+  <section class="acceso-panel">
+    <div class="contenido">
+      <a class="marca" href="{% url 'inicio' %}">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 22h5v-5h5v-5h5V7h5V2h-4v4h-5v5h-5v5H6v4H2z"/></svg>
+        ArqueoCatalog
+      </a>
+      <h1>Cada hallazgo, con su historia</h1>
+      <p>Ingresa con tu usuario. Te llevaremos a tu panel según tu rol.</p>
+    </div>
+    <div class="escalon" aria-hidden="true"></div>
+  </section>
+
+  <section class="acceso-formulario">
+    <div class="acceso-tarjeta">
+      <h2>Iniciar sesión</h2>
+      <p class="intro">Usa la misma cuenta que en la app móvil.</p>
+
+      {% if limitado %}
+        <div class="error-general" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
+          <span>Demasiados intentos fallidos. Espera un minuto e inténtalo de nuevo.</span>
+        </div>
+      {% elif form.non_field_errors %}
+        <div class="error-general" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+      {% endif %}
+
+      {# Un <form> con botón de envío: la tecla Enter funciona en ambos campos. #}
+      <form method="post" data-enviar-una-vez novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="campo">
+          <label for="{{ form.username.id_for_label }}">Usuario</label>
+          {{ form.username }}
+        </div>
+        <div class="campo">
+          <label for="{{ form.password.id_for_label }}">Contraseña</label>
+          <div class="con-ojo">
+            {{ form.password }}
+            <button class="ojo" type="button" data-ver-clave aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="boton rojo ancho" type="submit">Entrar</button>
+      </form>
+      <a class="volver" href="{% url 'inicio' %}">← Volver al inicio</a>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/portal.js' %}" defer></script>{% endblock %}

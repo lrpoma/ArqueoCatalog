@@ -4,18 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#b3261e">
+  <meta name="description" content="{% block descripcion %}ArqueoCatalog: catálogo y trazabilidad de hallazgos arqueológicos.{% endblock %}">
   <title>{% block titulo %}ArqueoCatalog{% endblock %}</title>
   <link rel="preload" href="{% static 'fonts/fraunces.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tema.css' %}">
+  {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block clase_body %}{% endblock %}">
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  {% block barra %}
   <header class="barra">
     <div class="contenedor">
-      <a class="marca" href="{% url 'inicio' %}">ArqueoCatalog</a>
-      {% block navegacion %}<a class="enlace" href="{% url 'admin:index' %}">Panel de administración</a>{% endblock %}
+      <a class="marca" href="{% url 'inicio' %}">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 22h5v-5h5v-5h5V7h5V2h-4v4h-5v5h-5v5H6v4H2z" opacity=".95"/></svg>
+        ArqueoCatalog
+      </a>
+      {% block navegacion %}
+        {% if user.is_authenticated %}
+          <a class="enlace" href="{% url 'acceso' %}">Ir a mi panel</a>
+        {% else %}
+          <a class="enlace" href="{% url 'acceso' %}">Iniciar sesión</a>
+        {% endif %}
+      {% endblock %}
     </div>
   </header>
-  {% block cuerpo %}{% endblock %}
-  <footer class="pie contenedor">ArqueoCatalog · UMSA, Ingeniería de Sistemas</footer>
+  {% endblock %}
+  <div id="contenido" tabindex="-1" style="display:contents">{% block cuerpo %}{% endblock %}</div>
+  {% block pie %}<footer class="pie contenedor">ArqueoCatalog · UMSA, Ingeniería de Sistemas</footer>{% endblock %}
+  {% block extra_js %}{% endblock %}
 </body>
 </html>
