@@ -230,6 +230,7 @@ Compose → **General → Auto Deploy** activado. La rama configurada en Dokploy
 | `Invalid HTTP_HOST` / 400 | El dominio no está en `ALLOWED_HOSTS`. |
 | 403 *CSRF verification failed* al entrar a `/admin/` | Falta `CSRF_TRUSTED_ORIGINS=https://tu-dominio` (con `https://`). |
 | Bucle de redirecciones (`ERR_TOO_MANY_REDIRECTS`) | SSL/TLS de Cloudflare en *Flexible* → ponlo en **Full**; y no actives HTTPS/Let's Encrypt en el dominio de Dokploy. |
+| 404 `404 page not found` (texto plano) en el dominio, aunque el dominio está en verde y los contenedores corren | Traefik no enruta contenedores *unhealthy*. Mira **Docker → Containers → backend → Config → State.Health**: si el healthcheck falla con 400, el `Host` que usa no está en `ALLOWED_HOSTS` (el compose ya envía el primer host de `ALLOWED_HOSTS`). Comprueba también que `ALLOWED_HOSTS` no esté vacío. |
 | 502/504 | La ruta del túnel no apunta a `dokploy-traefik:80`, o el dominio de Dokploy no tiene el puerto `8000`/servicio `backend`. |
 | El QR trae `http://` | Falta `PUBLIC_BASE_URL` o se escribió sin `https://`. |
 | El despliegue falla con «definir X» | Esa variable falta en Environment (el compose las exige). |

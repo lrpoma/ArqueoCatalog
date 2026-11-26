@@ -45,7 +45,9 @@ services:
       - default           # para llegar a `db`
       - dokploy-network   # para que Traefik alcance al backend
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health/')"]
+      # Se envía el primer ALLOWED_HOSTS como Host: con `localhost` Django responde 400, el contenedor
+      # queda unhealthy y Traefik deja de enrutarlo (404 en el dominio).
+      test: ["CMD", "python", "-c", "import os, urllib.request as u; u.urlopen(u.Request('http://localhost:8000/api/v1/health/', headers={'Host': os.environ['ALLOWED_HOSTS'].split(',')[0].strip()}))"]
       interval: 15s
       timeout: 5s
       retries: 5
