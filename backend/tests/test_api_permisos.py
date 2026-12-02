@@ -1,4 +1,5 @@
 import pytest
+from django.urls import reverse
 from rest_framework.test import APIClient
 
 from tests.factories import CapaFactory, PiezaFactory, UsuarioFactory, YacimientoFactory
@@ -83,3 +84,36 @@ def test_admin_django_solo_para_administradores(client, administrador, investiga
     client.logout()
     client.login(username=administrador.username, password="clave-segura-123")
     assert client.get("/admin/", follow=False).status_code == 200
+
+
+def test_administrador_sin_ser_superusuario_ve_y_edita_el_admin(client, administrador):
+    """Regresión: entraba a /admin/ pero Django le decía que no tenía permiso para nada."""
+    administrador.set_password("clave-segura-123")
+    administrador.save()
+    assert not administrador.is_superuser
+    client.login(username=administrador.username, password="clave-segura-123")
+    for nombre in (
+        "usuarios_usuario_changelist",
+        "usuarios_institucion_add",
+        "usuarios_logacceso_changelist",
+        "piezas_pieza_changelist",
+        "piezas_historialpieza_changelist",
+        "yacimientos_yacimiento_add",
+        "yacimientos_capaestratigrafica_changelist",
+        "catalogos_periodocultural_add",
+    ):
+        assert client.get(reverse(f"admin:{nombre}")).status_code == 200, nombre
+    # el índice lista los modelos (antes aparecía vacío)
+    assert b"Piezas" in client.get("/admin/").content
+
+
+def test_investigador_no_tiene_permisos_del_admin(investigador):
+    assert not investigador.has_perm("piezas.view_pieza")
+    assert not investigador.has_module_perms("piezas")
+
+
+def test_administrador_inactivo_no_tiene_permisos_del_admin(administrador):
+    administrador.is_active = False
+    administrador.save()
+    assert not administrador.has_perm("piezas.view_pieza")
+    assert not administrador.has_module_perms("piezas")

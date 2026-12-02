@@ -56,6 +56,18 @@ class Usuario(AbstractUser):
     def es_administrador(self):
         return self.rol == self.Rol.ADMINISTRADOR
 
+    # Los permisos de Django (grupos y permisos por modelo) no se usan: el rol Administrador
+    # puede todo en /admin/, como un superusuario. Sin esto, entraba al panel pero no veía nada.
+    def has_perm(self, perm, obj=None):
+        if self.is_active and self.es_administrador:
+            return True
+        return super().has_perm(perm, obj)
+
+    def has_module_perms(self, app_label):
+        if self.is_active and self.es_administrador:
+            return True
+        return super().has_module_perms(app_label)
+
 
 class LogAcceso(models.Model):
     """Inicios de sesión exitosos. Se llena con la señal user_logged_in (Sprint 2)."""
